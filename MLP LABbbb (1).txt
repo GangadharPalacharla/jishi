@@ -1,0 +1,444 @@
+1. FIND - S ALGORITHM :
+
+
+
+students.csv
+
+
+
+data = """ex,PG,year,CGPA,sports,interest,scholarship
+1,MCA,2,high,yes,Dance,yes
+2,MCA,2,high,no,Dance,yes
+3,MCA,1,high,yes,Music,no
+4,MBA,2,high,yes,Dance,no
+5,MCA,2,medium,yes,Dance,yes
+"""
+
+with open("students.csv", "w") as f:
+    f.write(data)
+
+print("students.csv created successfully!")
+
+
+
+CODE :
+
+
+
+import pandas as pd
+df = pd.read_csv("students.csv")
+pos = df[df['scholarship'].str.lower() == 'yes']
+hypothesis = list(pos.iloc[0, :-1])
+for i, row in pos.iterrows():
+    example = list(row[:-1])
+    for j in range(len(hypothesis)):
+        if hypothesis[j] != example[j]:
+            hypothesis[j] = '?'
+print("Final hypothesis:", hypothesis)
+
+
+
+
+
+
+
+
+2. Candidate-Elimination algorithm to output a description of the set of all hypotheses consistent with the training examples
+
+
+
+
+students.csv
+
+
+
+data = """ex,PG,year,CGPA,sports,interest,scholarship
+1,MCA,2,high,yes,Dance,yes
+2,MCA,2,high,no,Dance,yes
+3,MCA,1,high,yes,Music,no
+4,MBA,2,high,yes,Dance,no
+5,MCA,2,medium,yes,Dance,yes
+"""
+
+with open("students.csv", "w") as f:
+    f.write(data)
+
+print("students.csv created successfully!")
+
+
+
+
+CODE :
+
+
+
+import csv
+
+def load_csv(filename):
+    with open(filename, 'r') as f:
+        return list(csv.reader(f))[1:]  
+def candidate_elimination(data):
+    s = ['0'] * (len(data[0]) - 1)
+    g = ['?'] * (len(data[0]) - 1)
+
+    for row in data:
+        attrs, target = row[:-1], row[-1]
+
+        if target.lower() == 'yes':
+            for i in range(len(s)):
+                if s[i] == '0':
+                    s[i] = attrs[i]
+                elif s[i] != attrs[i]:
+                    s[i] = '?'
+        else: 
+            for i in range(len(s)):
+                if s[i] != '?' and s[i] == attrs[i]:
+                    g[i] = '?'
+
+    print("Final Specific Hypothesis:", s)
+    print("Final General Hypothesis:", g)
+
+
+data = load_csv('students.csv')
+candidate_elimination(data)
+
+
+
+
+
+
+
+EXPERIMENT 3 – ID3 Decision Tree
+
+
+
+data_id3.csv
+
+
+
+
+data = """Outlook,Temperature,Humidity,Wind,PlayTennis
+Sunny,Hot,High,Weak,No
+Sunny,Hot,High,Strong,No
+Overcast,Hot,High,Weak,Yes
+Rain,Mild,High,Weak,Yes
+Cool,Normal,Normal,Weak,Yes
+Rain,Normal,Normal,Strong,No
+Overcast,Hot,Normal,Weak,Yes
+"""
+
+with open("data_id3.csv", "w") as f:
+    f.write(data)
+
+print("data_id3.csv created successfully!")
+
+
+
+
+
+CODE :
+
+
+
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+df = pd.read_csv("data_id3.csv")
+
+le = LabelEncoder()
+df_encoded = df.apply(le.fit_transform)
+
+X = df_encoded.iloc[:, :-1]
+y = df_encoded.iloc[:, -1]
+
+model = DecisionTreeClassifier(criterion="entropy")
+model.fit(X, y)
+
+print(export_text(model, feature_names=list(X.columns)))
+
+sample = {
+    "Outlook": "Sunny",
+    "Temperature": "Hot",
+    "Humidity": "High",
+    "Wind": "Weak"
+}
+
+sample_encoded = []
+for i, col in enumerate(X.columns):
+    encoder = LabelEncoder()
+    encoder.fit(df[col])       
+    sample_encoded.append(encoder.transform([sample[i]])[0])
+    
+sample_encoded = [sample_encoded]
+
+print("Prediction:", model.predict(sample_encoded))
+
+
+
+
+
+
+
+EXPERIMENT 4 – KNN (Iris)
+
+
+
+CODE :
+
+
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+iris = load_iris()
+X = iris.data
+y = iris.target
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+knn = KNeighborsClassifier(n_neighbors=3)
+knn.fit(X_train, y_train)
+y_pred = knn.predict(X_test)
+print("Correct:", (y_pred == y_test).sum())
+print("Wrong:", (y_pred != y_test).sum())
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+
+
+
+
+
+
+EXPERIMENT 5 – ANN Backpropagation (MLP)
+
+
+
+CODE:
+
+
+
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+iris = load_iris()
+X = iris.data
+y = iris.target
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+mlp = MLPClassifier(hidden_layer_sizes=(5,), max_iter=1000, random_state=0)
+mlp.fit(X_train, y_train)
+y_pred = mlp.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+
+
+
+
+EXPERIMENT 6 – Naive Bayes(CSV)
+
+
+
+nb_data.csv
+
+
+
+data = """Assignments,StudyHours,CGPA,Pass
+7,2,6.0,No
+8,3,6.5,Yes
+6,1,5.5,No
+9,4,7.0,Yes
+10,5,8.5,Yes
+"""
+
+with open("nb_data.csv", "w") as f:
+    f.write(data)
+
+print("nb_data.csv created successfully!")
+
+
+
+
+CODE :
+
+
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score
+df = pd.read_csv("nb_data.csv")
+X = df.iloc[:, :-1]
+y = df.iloc[:, -1]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.5, random_state=0)
+nb = GaussianNB()
+nb.fit(X_train, y_train)
+y_pred = nb.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+
+
+
+
+
+
+EXPERIMENT 7 – Bayesian Network (Heart)
+
+
+
+heart.csv
+
+
+
+
+data = """Age,Cholesterol,BP,HeartDisease
+45,230,130/85,yes
+45,230,130/85,yes
+45,230,130/85,no
+54,265,140/90,yes
+38,190,120/80,no
+"""
+with open("heart.csv", "w") as f:
+    f.write(data)
+print("heart.csv created successfully!")
+
+
+
+CODE :
+
+
+
+
+import pandas as pd
+from pgmpy.models import BayesianNetwork
+from pgmpy.estimators import MaximumLikelihoodEstimator
+from pgmpy.inference import VariableElimination
+
+data = pd.read_csv("heart.csv")
+
+data['HeartDisease'] = data['HeartDisease'].map({'yes': 1, 'no': 0})
+
+model = BayesianNetwork([
+    ('Age', 'HeartDisease'),
+    ('Cholesterol', 'HeartDisease'),
+    ('BP', 'HeartDisease')
+])
+
+model.fit(data, estimator=MaximumLikelihoodEstimator)
+
+infer = VariableElimination(model)
+
+q = infer.query(
+    variables=['HeartDisease'],
+    evidence={'Age': 45, 'Cholesterol': 230, 'BP': '130/85'}
+)
+
+print(q)
+
+
+
+
+
+
+EXPERIMENT 8 – Naive Bayes Text Classification
+
+
+
+CODE :
+
+
+
+
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, precision_score, recall_score
+
+train_docs = ["cricket match", "new law passed", "football game", "minister speech"]
+train_labels = ["sports", "politics", "sports", "politics"]
+
+test_docs = ["football match", "law introduced"]
+actual = ["sports", "politics"]
+
+vec = CountVectorizer()
+X_train = vec.fit_transform(train_docs)
+X_test = vec.transform(test_docs)
+
+nb = MultinomialNB()
+nb.fit(X_train, train_labels)
+
+pred = nb.predict(X_test)
+
+print("Accuracy :", accuracy_score(actual, pred))
+print("Precision:", precision_score(actual, pred, pos_label="sports"))
+print("Recall   :", recall_score(actual, pred, pos_label="sports"))
+
+
+
+
+
+EXPERIMENT 9 – EM (GMM) vs KMeans
+
+
+
+
+CODE :
+
+
+
+
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score
+X,_=make_blobs(n_samples=200,centers=3,random_state=0)
+kmeans=KMeans(n_clusters=3,random_state=0)
+kmeans_labels=kmeans.fit_predict(X)
+gmm=GaussianMixture(n_components=3,random_state=0)
+gmm_labels=gmm.fit_predict(X)
+print("Silhouette KMeans:",silhouette_score(X,kmeans_labels))
+print("Silhouette GMM:",silhouette_score(X,gmm_labels))
+
+
+
+
+
+EXPERIMENT 10 – LWR
+
+
+
+CODE :
+
+
+
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+def lwlr(x_train, y_train, x_query, tau):
+    y_pred = []
+    for x0 in x_query:
+        w = np.exp(- (x_train - x0)**2 / (2 * tau**2))
+        W = np.diag(w)
+        X = np.c_[np.ones(len(x_train)), x_train]
+        theta = np.linalg.pinv(X.T @ W @ X) @ (X.T @ W @ y_train)
+        y_pred.append([1, x0] @ theta)
+    return np.array(y_pred)
+
+x_train = np.array([1,2,3,4,5], float)
+y_train = np.array([1,4,9,16,25], float)
+
+x_query = np.linspace(1,5,100)
+y_query = lwlr(x_train, y_train, x_query, tau=0.5)
+
+plt.scatter(x_train, y_train)
+plt.plot(x_query, y_query)
+plt.show()
+
+
+
+
+
+
+
